@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>궁금한 건 묻고, 아는 건 나눠요</h1>
+  <p>Ask anything about life in Korea and at Dankook. 글은 읽는 사람의 언어로 AI가 번역해요.</p>
+</section>
+
+<div class="board-head">
+  <div class="tabs">
+    <a href="/?tab=all" class="tab {% if tab == 'all' %}active{% endif %}">전체</a>
+    <a href="/?tab=question" class="tab {% if tab == 'question' %}active{% endif %}">질문</a>
+    <a href="/?tab=tip" class="tab {% if tab == 'tip' %}active{% endif %}">팁</a>
+    <a href="/?tab=hot" class="tab {% if tab == 'hot' %}active{% endif %}">HOT</a>
+  </div>
+  <form class="search" action="/" method="get">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="검색 / Search">
+    <button class="btn btn-sm">검색</button>
+  </form>
+</div>
+
+{% if posts %}
+<ul class="post-list">
+  {% for post in posts %}
+  <li>
+    <a href="/posts/{{ post.id }}" class="post-item">
+      <div class="post-tags">
+        {% if post.is_question %}<span class="tag tag-q">질문</span>{% endif %}
+        {% if post.is_tip %}<span class="tag tag-tip">팁</span>{% endif %}
+        {% if post.like_count >= 10 %}<span class="tag tag-hot">HOT</span>{% endif %}
+      </div>
+      <h2 class="post-title">{{ post.title }}</h2>
+      <p class="post-preview">{{ post.content[:80] }}{% if post.content|length > 80 %}…{% endif %}</p>
+      <div class="post-meta">
+        <span>{{ author_name(post) }}</span>
+        <span>{{ post.created_at.strftime('%m/%d %H:%M') }}</span>
+        <span class="stat like">♥ {{ post.like_count }}</span>
+        <span class="stat">💬 {{ post.comment_count }}</span>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="/?tab={{ tab }}&q={{ q|urlencode }}&page={{ page - 1 }}">← 이전</a>{% endif %}
+  <span>{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="/?tab={{ tab }}&q={{ q|urlencode }}&page={{ page + 1 }}">다음 →</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<div class="empty">
+  <p>아직 글이 없어요.</p>
+  {% if user %}<a href="/posts/new" class="btn btn-primary">첫 글 쓰기</a>{% else %}<a href="/login" class="btn">로그인하고 글쓰기</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

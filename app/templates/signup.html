@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card auth-card wide">
+  <div class="auth-logo">DKB</div>
+  <p class="muted center">회원가입 · Sign up</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form action="/signup" method="post" id="signup-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="type-select">
+      <label class="type-circle">
+        <input type="radio" name="student_type" value="korean" {% if form.student_type == 'korean' %}checked{% endif %} required>
+        <span>Korean<small>한국인 학생</small></span>
+      </label>
+      <label class="type-circle">
+        <input type="radio" name="student_type" value="foreign" {% if form.student_type == 'foreign' %}checked{% endif %}>
+        <span>Foreigner<small>외국인 학생</small></span>
+      </label>
+    </div>
+
+    <label class="field"><span>아이디 (영문·숫자 4~20자)</span>
+      <input type="text" name="username" value="{{ form.username or '' }}" required minlength="4" maxlength="20" autocomplete="username"></label>
+    <label class="field"><span>비밀번호 (8자 이상, 영문+숫자)</span>
+      <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label class="field"><span>비밀번호 확인</span>
+      <input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+    <label class="field"><span>닉네임</span>
+      <input type="text" name="nickname" value="{{ form.nickname or '' }}" required minlength="2" maxlength="20"></label>
+    <label class="field"><span>학년</span>
+      <select name="grade" required>
+        <option value="">선택</option>
+        {% for g in grades %}<option value="{{ g }}" {% if form.grade == g %}selected{% endif %}>{{ g }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <div class="field">
+      <span>선호 언어 / Preferred language</span>
+      <div class="lang-options">
+        {% for code, name in LANGUAGES.items() %}
+        <label class="chip-check">
+          <input type="checkbox" name="languages" value="{{ code }}" {% if form.languages and code in form.languages %}checked{% endif %}>
+          <span>{{ name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <small class="hint">최대 2개까지 선택, 1개는 필수 · 첫 번째로 고른 언어로 번역해 드려요</small>
+    </div>
+
+    <div id="foreign-fields" class="foreign-fields">
+      <label class="field"><span>국적 / Nationality</span>
+        <input type="text" name="nationality" value="{{ form.nationality or '' }}" maxlength="50" placeholder="예: Germany, 中国, 日本"></label>
+      <label class="field"><span>체류 기간 / Length of stay</span>
+        <select name="stay_period">
+          <option value="">선택</option>
+          {% for code, name in STAY_PERIODS.items() %}<option value="{{ code }}" {% if form.stay_period == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <button class="btn btn-primary btn-block">가입하기</button>
+  </form>
+  <p class="center small">이미 계정이 있나요? <a href="/login">로그인</a></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var form = document.getElementById("signup-form");
+    var foreign = document.getElementById("foreign-fields");
+    function toggleForeign() {
+      var checked = form.querySelector("input[name=student_type]:checked");
+      var on = checked && checked.value === "foreign";
+      foreign.style.display = on ? "block" : "none";
+      foreign.querySelectorAll("input, select").forEach(function (el) { el.required = on; });
+    }
+    form.querySelectorAll("input[name=student_type]").forEach(function (r) { r.addEventListener("change", toggleForeign); });
+    toggleForeign();
+
+    // 선호 언어는 최대 2개까지
+    var langs = form.querySelectorAll("input[name=languages]");
+    langs.forEach(function (box) {
+      box.addEventListener("change", function () {
+        var count = form.querySelectorAll("input[name=languages]:checked").length;
+        if (count > 2) { box.checked = false; alert("선호 언어는 최대 2개까지 선택할 수 있어요."); }
+      });
+    });
+    form.addEventListener("submit", function (e) {
+      if (form.querySelectorAll("input[name=languages]:checked").length === 0) {
+        e.preventDefault(); alert("선호 언어를 1개 이상 선택하세요.");
+      }
+    });
+  })();
+</script>
+{% endblock %}

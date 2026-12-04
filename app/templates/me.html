@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1 class="section-title">{{ user.nickname }}</h1>
+  <dl class="profile">
+    <dt>구분</dt><dd>{{ '외국인 학생' if user.student_type == 'foreign' else '한국인 학생' }}</dd>
+    <dt>학년</dt><dd>{{ user.grade }}</dd>
+    <dt>선호 언어</dt><dd>{% for l in user.language_list %}{{ LANGUAGES[l] }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+    {% if user.student_type == 'foreign' %}
+    <dt>국적</dt><dd>{{ user.nationality }}</dd>
+    <dt>체류 기간</dt><dd>{{ STAY_PERIODS.get(user.stay_period, '') }}</dd>
+    {% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2 class="section-title">내가 쓴 글 {{ my_posts|length }}</h2>
+  <ul class="simple-list">
+    {% for p in my_posts %}<li><a href="/posts/{{ p.id }}">{{ p.title }}</a> <span class="muted small">♥ {{ p.like_count }} · 💬 {{ p.comment_count }}</span></li>
+    {% else %}<li class="muted">아직 쓴 글이 없어요.</li>{% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2 class="section-title">댓글 단 글 {{ commented|length }}</h2>
+  <ul class="simple-list">
+    {% for p in commented %}<li><a href="/posts/{{ p.id }}">{{ p.title }}</a></li>
+    {% else %}<li class="muted">아직 댓글 단 글이 없어요.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

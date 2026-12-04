@@ -165,5 +165,5 @@ def test_translation_failure_shows_original():
     signup(c)
     pid = write_post(c)
     html = c.get(f"/posts/{pid}?lang=en").text
-    assert "번역을 일시적으로 사용할 수 없어" in html
+    assert "지금은 번역을 쓸 수 없어" in html
     assert "기숙사 신청 언제?" in html

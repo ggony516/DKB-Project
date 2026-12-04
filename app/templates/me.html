@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card">
-  <h1 class="section-title">{{ user.nickname }}</h1>
+<div class="me-wrap">
+  <div class="me-head">
+    <span class="avatar {{ 'av-foreign' if user.student_type == 'foreign' else 'av-korean' }}">{{ user.nickname[:1] }}</span>
+    <div>
+      <h1>{{ user.nickname }}</h1>
+      <span class="muted">{{ '유학생' if user.student_type == 'foreign' else '한국인 학생' }}</span>
+    </div>
+  </div>
+
   <dl class="profile">
-    <dt>구분</dt><dd>{{ '외국인 학생' if user.student_type == 'foreign' else '한국인 학생' }}</dd>
     <dt>학년</dt><dd>{{ user.grade }}</dd>
     <dt>선호 언어</dt><dd>{% for l in user.language_list %}{{ LANGUAGES[l] }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
     {% if user.student_type == 'foreign' %}
@@ -11,21 +17,21 @@
     <dt>체류 기간</dt><dd>{{ STAY_PERIODS.get(user.stay_period, '') }}</dd>
     {% endif %}
   </dl>
-</section>
 
-<section class="card">
-  <h2 class="section-title">내가 쓴 글 {{ my_posts|length }}</h2>
-  <ul class="simple-list">
-    {% for p in my_posts %}<li><a href="/posts/{{ p.id }}">{{ p.title }}</a> <span class="muted small">♥ {{ p.like_count }} · 💬 {{ p.comment_count }}</span></li>
-    {% else %}<li class="muted">아직 쓴 글이 없어요.</li>{% endfor %}
-  </ul>
-</section>
+  <section class="me-section">
+    <h2 class="section-title">내가 쓴 글 <span class="muted">{{ my_posts|length }}</span></h2>
+    <ul class="simple-list">
+      {% for p in my_posts %}<li><a href="/posts/{{ p.id }}"><span>{{ p.title }}</span><span class="muted small">공감 {{ p.like_count }}, 댓글 {{ p.comment_count }}</span></a></li>
+      {% else %}<li class="muted" style="padding: 14px 4px">아직 쓴 글이 없어요. <a href="/posts/new">첫 글 쓰기</a></li>{% endfor %}
+    </ul>
+  </section>
 
-<section class="card">
-  <h2 class="section-title">댓글 단 글 {{ commented|length }}</h2>
-  <ul class="simple-list">
-    {% for p in commented %}<li><a href="/posts/{{ p.id }}">{{ p.title }}</a></li>
-    {% else %}<li class="muted">아직 댓글 단 글이 없어요.</li>{% endfor %}
-  </ul>
-</section>
+  <section class="me-section">
+    <h2 class="section-title">댓글 단 글 <span class="muted">{{ commented|length }}</span></h2>
+    <ul class="simple-list">
+      {% for p in commented %}<li><a href="/posts/{{ p.id }}"><span>{{ p.title }}</span></a></li>
+      {% else %}<li class="muted" style="padding: 14px 4px">아직 댓글 단 글이 없어요.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
 {% endblock %}

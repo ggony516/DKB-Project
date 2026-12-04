@@ -83,7 +83,7 @@ svg { flex-shrink: 0; }
 .logo:hover { color: var(--blue); }
 .dkb-mark { width: 44px; height: 40px; display: block; }
 .logo .dkb-mark { transition: transform .35s var(--spring); }
-.logo .dkb-mark .m-cable { display: none; }
+
 .logo:hover .dkb-mark { transform: rotate(-6deg) scale(1.06); }
 .logo-text { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.04em; color: var(--ink); }
 .nav { display: flex; align-items: center; gap: 6px; }

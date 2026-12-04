@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -59,8 +59,11 @@ def index(request: Request, tab: str = "all", q: str = "", page: int = 1,
     page = max(page, 1)
     posts, total = services.list_posts(db, tab, q.strip(), page)
     pages = max(math.ceil(total / PAGE_SIZE), 1)
+    hot_posts = db.scalars(
+        select(Post).where(Post.like_count > 0).order_by(Post.like_count.desc(), Post.id.desc()).limit(5)
+    ).all()
     return render(request, "index.html", user, posts=posts, tab=tab, q=q, page=page, pages=pages,
-                  author_name=services.post_author_name)
+                  hot_posts=hot_posts, author_name=services.post_author_name)
 
 
 # ================= 회원가입 / 로그인 =================
@@ -277,11 +280,15 @@ def like_post(request: Request, post_id: int, csrf_token: str = Form(""), db: Se
         return login_redirect(request)
     check_csrf(request, csrf_token)
     post = get_post_or_404(db, post_id)
+    is_fetch = request.headers.get("x-requested-with") == "fetch"
+    message = None
     if post.author_id == user.id:
-        return redirect(f"/posts/{post_id}", "본인 글에는 공감할 수 없습니다.", request)
-    if not services.like_post(db, user, post):
-        return redirect(f"/posts/{post_id}", "이미 공감한 글입니다.", request)
-    return redirect(f"/posts/{post_id}")
+        message = "본인 글에는 공감할 수 없어요."
+    elif not services.like_post(db, user, post):
+        message = "이미 공감한 글이에요."
+    if is_fetch:  # 화면 새로고침 없이 하트 애니메이션을 보여주기 위한 응답
+        return JSONResponse({"ok": message is None, "count": post.like_count, "message": message})
+    return redirect(f"/posts/{post_id}", message, request)
 
 
 # ================= 댓글 =================

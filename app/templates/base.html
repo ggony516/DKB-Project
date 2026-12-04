@@ -4,51 +4,60 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}DKB · Dankook Bridge{% endblock %}</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div id="splash" class="splash" hidden>
+  <div id="splash" class="splash" hidden aria-hidden="true">
+    {% with extra_class="splash-mark" %}{% include "_logo.html" %}{% endwith %}
     <div class="splash-logo">DKB</div>
     <div class="splash-sub">Dankook Bridge</div>
   </div>
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="/" class="logo">DKB<span>Dankook Bridge</span></a>
+      <a href="/" class="logo" aria-label="DKB 홈">
+        {% include "_logo.html" %}
+        <span class="logo-text">DKB</span>
+      </a>
       <nav class="nav">
         {% if user %}
-          <a href="/posts/new" class="btn btn-primary btn-sm">글쓰기</a>
-          <a href="/me" class="nav-link">{{ user.nickname }}</a>
+          <a href="/me" class="nav-user">
+            <span class="avatar avatar-sm {{ 'av-foreign' if user.student_type == 'foreign' else 'av-korean' }}">{{ user.nickname[:1] }}</span>
+            <span class="nav-name">{{ user.nickname }}</span>
+          </a>
           <form action="/logout" method="post" class="inline">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button class="nav-link link-button">로그아웃</button>
+            <button class="btn btn-ghost">로그아웃</button>
           </form>
+          <a href="/posts/new" class="btn btn-primary">글쓰기</a>
         {% else %}
-          <a href="/login" class="nav-link">로그인</a>
-          <a href="/signup" class="btn btn-primary btn-sm">회원가입</a>
+          <a href="/login" class="btn btn-ghost">로그인</a>
+          <a href="/signup" class="btn btn-primary">가입하기</a>
         {% endif %}
       </nav>
     </div>
   </header>
 
   <main class="container">
-    {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+    {% if flash %}<div class="flash" role="status">{{ flash }}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="footer">DKB · 단국대 유학생과 한국인 학생을 잇는 커뮤니티</footer>
+  <footer class="footer">DKB는 단국대 유학생과 한국인 학생을 잇는 커뮤니티예요.</footer>
 
   <script>
-    // 첫 방문 때만 로고 스플래시를 보여준다
     (function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       try {
-        if (sessionStorage.getItem("dkb-splash")) return;
+        if (reduce || sessionStorage.getItem("dkb-splash")) return;
         sessionStorage.setItem("dkb-splash", "1");
       } catch (e) { return; }
       var s = document.getElementById("splash");
       s.hidden = false;
-      setTimeout(function () { s.classList.add("fade"); }, 900);
-      setTimeout(function () { s.hidden = true; }, 1400);
+      setTimeout(function () { s.classList.add("fade"); }, 1900);
+      setTimeout(function () { s.hidden = true; }, 2400);
     })();
   </script>
   {% block scripts %}{% endblock %}

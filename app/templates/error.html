@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card center">
-  <h1 class="section-title">{{ status }}</h1>
+<section class="error-page">
+  <h1>{{ status }}</h1>
   <p>{{ message }}</p>
-  <p><a href="/" class="btn">홈으로</a></p>
+  <a href="/" class="btn btn-primary">홈으로 가기</a>
 </section>
 {% endblock %}

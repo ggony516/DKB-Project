@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -60,6 +62,7 @@ def update_post(db: Session, post: Post, title: str, content: str, is_question: 
                 is_anonymous: bool) -> Post:
     post.title, post.content = title, content
     post.is_question, post.is_tip, post.is_anonymous = is_question, is_tip, is_anonymous
+    post.updated_at = datetime.now()
     clear_translations(db, "post", post.id)
     db.commit()
     return post

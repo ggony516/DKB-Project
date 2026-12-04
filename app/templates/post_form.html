@@ -1,33 +1,33 @@
 {% extends "base.html" %}
 {% block content %}
 {% set editing = post is not none and post.id %}
-<section class="card form-card">
-  <h1 class="section-title">{{ '글 수정' if editing else '글쓰기' }}</h1>
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+<section class="form-card">
+  <h1 class="form-title">{{ '글 수정하기' if editing else '새 글 쓰기' }}</h1>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
 
   <form action="{{ '/posts/%d/edit' % post.id if editing else '/posts' }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-    <label class="field">
+    <label class="field title-input">
       <span>제목</span>
-      <input type="text" name="title" maxlength="100" required value="{{ post.title if post else '' }}">
+      <input type="text" name="title" maxlength="100" required placeholder="무엇이 궁금한가요?" value="{{ post.title if post else '' }}">
     </label>
 
     <label class="field">
       <span>내용</span>
-      <textarea name="content" rows="12" maxlength="5000" required>{{ post.content if post else '' }}</textarea>
+      <textarea name="content" rows="12" maxlength="5000" required placeholder="어떤 언어로 써도 괜찮아요. 읽는 사람의 언어로 번역돼요.">{{ post.content if post else '' }}</textarea>
     </label>
 
     <div class="checks">
-      <label class="check"><input type="checkbox" name="is_question" value="true" {% if post and post.is_question %}checked{% endif %}> 질문</label>
-      <label class="check"><input type="checkbox" name="is_tip" value="true" {% if post and post.is_tip %}checked{% endif %}> 팁</label>
-      <label class="check"><input type="checkbox" name="is_anonymous" value="true" {% if not post or post.is_anonymous %}checked{% endif %}> 익명</label>
+      <label class="toggle"><input type="checkbox" name="is_question" value="true" {% if post and post.is_question %}checked{% endif %}><span>질문</span></label>
+      <label class="toggle"><input type="checkbox" name="is_tip" value="true" {% if post and post.is_tip %}checked{% endif %}><span>팁</span></label>
+      <label class="toggle"><input type="checkbox" name="is_anonymous" value="true" {% if not post or post.is_anonymous %}checked{% endif %}><span>익명으로 쓰기</span></label>
     </div>
-    <p class="hint">질문·팁은 선택 사항이에요. 글은 AI 번역을 위해 외부 서비스(Google Gemini)로 전송될 수 있으니 개인정보는 적지 마세요.</p>
+    <p class="hint">질문과 팁 표시는 선택이에요. 글은 번역을 위해 Google Gemini로 전송될 수 있으니 개인정보는 적지 마세요.</p>
 
-    <div class="form-row end">
-      <a href="{{ '/posts/%d' % post.id if editing else '/' }}" class="btn">취소</a>
-      <button class="btn btn-primary">{{ '수정 완료' if editing else '등록' }}</button>
+    <div class="form-row end" style="margin-top: 28px">
+      <a href="{{ '/posts/%d' % post.id if editing else '/' }}" class="btn btn-ghost">취소</a>
+      <button class="btn btn-primary">{{ '수정 저장' if editing else '올리기' }}</button>
     </div>
   </form>
 </section>

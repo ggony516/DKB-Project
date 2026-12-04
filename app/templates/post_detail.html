@@ -1,132 +1,199 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title }} · DKB{% endblock %}
 {% block content %}
-<article class="card post-detail">
-  <div class="post-tags">
-    {% if post.is_question %}<span class="tag tag-q">질문</span>{% endif %}
-    {% if post.is_tip %}<span class="tag tag-tip">팁</span>{% endif %}
-  </div>
+<div class="detail-wrap">
+  <a href="/" class="back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    목록
+  </a>
 
-  {% if t_content %}
-    <h1 class="detail-title">{{ t_title or post.title }}</h1>
-  {% else %}
-    <h1 class="detail-title">{{ post.title }}</h1>
-  {% endif %}
+  <article class="post-detail">
+    <header class="author-row">
+      {% if post.is_anonymous %}
+        <span class="avatar avatar-lg av-anon" aria-hidden="true">?</span>
+      {% else %}
+        <span class="avatar avatar-lg {{ 'av-foreign' if post.author.student_type == 'foreign' else 'av-korean' }}" aria-hidden="true">{{ post.author.nickname[:1] }}</span>
+      {% endif %}
+      <div>
+        <div class="author-line">
+          <strong>{{ post_author }}</strong>
+          {% set b = badge(post.author, post.is_anonymous) %}
+          {% if b %}<span class="badge">{{ b }}</span>{% endif %}
+        </div>
+        <time class="muted small">{{ post.created_at.strftime('%Y년 %m월 %d일 %H:%M') }}{% if post.updated_at and (post.updated_at - post.created_at).total_seconds() > 5 %} (수정됨){% endif %}</time>
+      </div>
+    </header>
 
-  <div class="post-meta">
-    <span class="author">{{ post_author }}</span>
-    {% set b = badge(post.author, post.is_anonymous) %}
-    {% if b %}<span class="badge">{{ b }}</span>{% endif %}
-    <span>{{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
-    {% if post.updated_at and (post.updated_at - post.created_at).total_seconds() > 5 %}<span>(수정됨)</span>{% endif %}
-  </div>
+    <h1 class="detail-title">
+      {% if post.is_question %}<span class="tag tag-q">질문</span>{% endif %}
+      {% if post.is_tip %}<span class="tag tag-tip">팁</span>{% endif %}
+      {{ t_title or post.title if t_content else post.title }}
+    </h1>
 
-  <div class="translate-bar">
-    <span>🌐 번역</span>
-    {% for code, name in TRANSLATE_LANGS.items() %}
-      <a href="/posts/{{ post.id }}?lang={{ code }}" class="chip {% if lang == code %}active{% elif not lang and code == default_lang %}suggest{% endif %}">
-        {{ {'ko':'한국어','zh':'中文','ja':'日本語','en':'English'}[code] }}
-      </a>
-    {% endfor %}
-    {% if lang %}<a href="/posts/{{ post.id }}" class="chip">원문 보기</a>{% endif %}
-  </div>
+    <div class="translate-bar" id="translate-bar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      {% for code in TRANSLATE_LANGS %}
+        <a href="/posts/{{ post.id }}?lang={{ code }}" class="chip {% if lang == code %}active{% elif not lang and code == default_lang %}suggest{% endif %}">
+          {{ {'ko':'한국어','zh':'中文','ja':'日本語','en':'English'}[code] }}
+        </a>
+      {% endfor %}
+      {% if lang %}<a href="/posts/{{ post.id }}" class="chip chip-plain">원문</a>{% endif %}
+    </div>
 
-  {% if translate_failed %}
-    <div class="notice">번역을 일시적으로 사용할 수 없어 원문을 보여드려요.</div>
-  {% endif %}
+    {% if translate_failed %}
+      <div class="notice">지금은 번역을 쓸 수 없어 원문을 보여드려요. 잠시 후 다시 눌러 보세요.</div>
+    {% endif %}
 
-  {% if t_content %}
-    <div class="ai-label">AI 번역</div>
-    <div class="detail-content">{{ t_content }}</div>
-    <details class="original">
-      <summary>원문 보기</summary>
-      <div class="detail-content">{{ post.content }}</div>
-    </details>
-  {% else %}
-    <div class="detail-content">{{ post.content }}</div>
-  {% endif %}
+    <div class="content-area" id="content-area">
+      {% if t_content %}
+        <span class="ai-label">AI 번역</span>
+        <div class="detail-content reveal">{{ t_content }}</div>
+        <details class="original">
+          <summary>원문 보기</summary>
+          <div class="detail-content">{{ post.content }}</div>
+        </details>
+      {% else %}
+        <div class="detail-content">{{ post.content }}</div>
+      {% endif %}
+    </div>
 
-  <div class="post-actions">
-    <form action="/posts/{{ post.id }}/like" method="post" class="inline">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <button class="btn btn-like {% if liked %}liked{% endif %}" {% if liked %}disabled{% endif %}>♥ 공감 {{ post.like_count }}</button>
-    </form>
-    {% if user and user.id == post.author_id %}
-      <a href="/posts/{{ post.id }}/edit" class="btn">수정</a>
-      <form action="/posts/{{ post.id }}/delete" method="post" class="inline" onsubmit="return confirm('이 글을 삭제할까요?');">
+    <div class="post-actions">
+      <form action="/posts/{{ post.id }}/like" method="post" class="inline" id="like-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="btn btn-danger">삭제</button>
+        <button class="like-btn {% if liked %}liked{% endif %}" {% if liked %}aria-pressed="true"{% endif %}>
+          <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <span>공감</span> <span class="like-count" id="like-count">{{ post.like_count }}</span>
+        </button>
       </form>
-    {% endif %}
-  </div>
-</article>
-
-<section class="card comments" id="comments">
-  <h2 class="section-title">댓글 {{ post.comment_count }}</h2>
-
-  {% macro comment_body(c) %}
-    <div class="comment-head">
-      <span class="author">{{ comment_author(c) }}</span>
-      {% set cb = badge(c.author, c.is_anonymous) %}
-      {% if cb %}<span class="badge">{{ cb }}</span>{% endif %}
-      <span class="muted">{{ c.created_at.strftime('%m/%d %H:%M') }}</span>
-      {% if user and user.id == c.author_id %}
-        <form action="/comments/{{ c.id }}/delete" method="post" class="inline" onsubmit="return confirm('댓글을 삭제할까요?');">
+      <span class="like-msg muted small" id="like-msg" role="status"></span>
+      {% if user and user.id == post.author_id %}
+        <span class="spacer"></span>
+        <a href="/posts/{{ post.id }}/edit" class="btn btn-ghost">수정</a>
+        <form action="/posts/{{ post.id }}/delete" method="post" class="inline" onsubmit="return confirm('이 글을 삭제할까요?');">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button class="link-button muted">삭제</button>
+          <button class="btn btn-danger">삭제</button>
         </form>
       {% endif %}
     </div>
-    {% if translated_comments.get(c.id) %}
-      <div class="comment-text">{{ translated_comments[c.id] }}</div>
-      <div class="muted small">AI 번역 · 원문: {{ c.content }}</div>
+  </article>
+
+  <section class="comments" id="comments">
+    <h2 class="section-title">댓글 <span class="muted">{{ post.comment_count }}</span></h2>
+
+    {% macro comment_body(c) %}
+      {% if c.is_anonymous %}
+        <span class="avatar av-anon" aria-hidden="true">?</span>
+      {% else %}
+        <span class="avatar {{ 'av-foreign' if c.author.student_type == 'foreign' else 'av-korean' }}" aria-hidden="true">{{ c.author.nickname[:1] }}</span>
+      {% endif %}
+      <div class="comment-main">
+        <div class="comment-head">
+          <strong>{{ comment_author(c) }}</strong>
+          {% set cb = badge(c.author, c.is_anonymous) %}
+          {% if cb %}<span class="badge">{{ cb }}</span>{% endif %}
+          <time class="muted">{{ c.created_at.strftime('%m/%d %H:%M') }}</time>
+          {% if user and user.id == c.author_id %}
+            <form action="/comments/{{ c.id }}/delete" method="post" class="inline" onsubmit="return confirm('댓글을 삭제할까요?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="link-button muted">삭제</button>
+            </form>
+          {% endif %}
+        </div>
+        {% if translated_comments.get(c.id) %}
+          <div class="comment-text">{{ translated_comments[c.id] }}</div>
+          <details class="original small"><summary>원문 보기</summary><div class="comment-text">{{ c.content }}</div></details>
+        {% else %}
+          <div class="comment-text">{{ c.content }}</div>
+        {% endif %}
+        {{ caller() if caller }}
+      </div>
+    {% endmacro %}
+
+    <ul class="comment-list">
+      {% for c in top_comments %}
+      <li class="comment">
+        {% call comment_body(c) %}
+          {% if user %}
+          <details class="reply-toggle">
+            <summary>답글 달기</summary>
+            <form action="/posts/{{ post.id }}/comments" method="post" class="comment-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="parent_id" value="{{ c.id }}">
+              <textarea name="content" rows="2" maxlength="1000" placeholder="답글을 입력하세요" required></textarea>
+              <div class="form-row">
+                <label class="check"><input type="checkbox" name="is_anonymous" value="true" checked> 익명</label>
+                <button class="btn btn-primary">답글 등록</button>
+              </div>
+            </form>
+          </details>
+          {% endif %}
+          {% if replies.get(c.id) %}
+          <ul class="reply-list">
+            {% for r in replies[c.id] %}<li class="comment reply">{{ comment_body(r) }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        {% endcall %}
+      </li>
+      {% else %}
+      <li class="empty-comment muted">아직 댓글이 없어요. 아는 걸 나눠 주세요.</li>
+      {% endfor %}
+    </ul>
+
+    {% if user %}
+    <form action="/posts/{{ post.id }}/comments" method="post" class="comment-form main-comment">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <textarea name="content" rows="3" maxlength="1000" placeholder="댓글을 입력하세요. 어떤 언어로 써도 괜찮아요." required></textarea>
+      <div class="form-row">
+        <label class="check"><input type="checkbox" name="is_anonymous" value="true" checked> 익명</label>
+        <button class="btn btn-primary">댓글 등록</button>
+      </div>
+    </form>
     {% else %}
-      <div class="comment-text">{{ c.content }}</div>
+    <p class="login-hint"><a href="/login?next=/posts/{{ post.id }}">로그인</a>하면 댓글을 쓸 수 있어요.</p>
     {% endif %}
-  {% endmacro %}
+  </section>
+</div>
+{% endblock %}
 
-  <ul class="comment-list">
-    {% for c in top_comments %}
-    <li class="comment">
-      {{ comment_body(c) }}
-      {% if user %}
-      <details class="reply-toggle">
-        <summary>답글</summary>
-        <form action="/posts/{{ post.id }}/comments" method="post" class="comment-form">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input type="hidden" name="parent_id" value="{{ c.id }}">
-          <textarea name="content" rows="2" maxlength="1000" placeholder="답글을 입력하세요" required></textarea>
-          <div class="form-row">
-            <label class="check"><input type="checkbox" name="is_anonymous" value="true" checked> 익명</label>
-            <button class="btn btn-primary btn-sm">등록</button>
-          </div>
-        </form>
-      </details>
-      {% endif %}
-      {% if replies.get(c.id) %}
-      <ul class="reply-list">
-        {% for r in replies[c.id] %}<li class="comment reply">{{ comment_body(r) }}</li>{% endfor %}
-      </ul>
-      {% endif %}
-    </li>
-    {% else %}
-    <li class="muted">첫 댓글을 남겨 보세요.</li>
-    {% endfor %}
-  </ul>
+{% block scripts %}
+<script>
+  (function () {
+    // 공감: 새로고침 없이 하트가 튀어오르는 애니메이션
+    var form = document.getElementById("like-form");
+    var btn = form.querySelector("button");
+    var count = document.getElementById("like-count");
+    var msg = document.getElementById("like-msg");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (btn.classList.contains("liked")) { msg.textContent = "이미 공감한 글이에요."; return; }
+      fetch(form.action, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "fetch" } })
+        .then(function (res) {
+          if (res.redirected) { window.location.href = res.url; return null; }
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data) return;
+          count.textContent = data.count;
+          if (data.ok) {
+            btn.classList.add("liked", "pop");
+            btn.setAttribute("aria-pressed", "true");
+            msg.textContent = "";
+          } else {
+            msg.textContent = data.message;
+            btn.classList.add("shake");
+            setTimeout(function () { btn.classList.remove("shake"); }, 400);
+          }
+        });
+    });
 
-  {% if user %}
-  <form action="/posts/{{ post.id }}/comments" method="post" class="comment-form">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <textarea name="content" rows="3" maxlength="1000" placeholder="댓글을 입력하세요 / Write a comment" required></textarea>
-    <div class="form-row">
-      <label class="check"><input type="checkbox" name="is_anonymous" value="true" checked> 익명</label>
-      <button class="btn btn-primary">댓글 등록</button>
-    </div>
-  </form>
-  {% else %}
-  <p class="muted"><a href="/login?next=/posts/{{ post.id }}">로그인</a>하면 댓글을 쓸 수 있어요.</p>
-  {% endif %}
-</section>
-
-<p><a href="/" class="back">← 목록으로</a></p>
+    // 번역 버튼을 누르면 본문 자리에 번역 중 표시
+    document.querySelectorAll("#translate-bar .chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        document.querySelectorAll("#translate-bar .chip").forEach(function (c) { c.classList.remove("active", "suggest"); });
+        chip.classList.add("active", "loading");
+        document.getElementById("content-area").classList.add("is-translating");
+      });
+    });
+  })();
+</script>
 {% endblock %}

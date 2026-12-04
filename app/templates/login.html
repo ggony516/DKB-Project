@@ -1,9 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card auth-card">
-  <div class="auth-logo">DKB</div>
-  <p class="muted center">Dankook Bridge에 오신 걸 환영해요</p>
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+<section class="auth-card">
+  <div class="auth-head">
+    {% with extra_class="auth-mark" %}{% include "_logo.html" %}{% endwith %}
+    <h1>다시 만나서 반가워요</h1>
+    <p>Welcome back to Dankook Bridge</p>
+  </div>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
   <form action="/login" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="next" value="{{ next }}">
@@ -13,6 +16,6 @@
       <input type="password" name="password" required autocomplete="current-password"></label>
     <button class="btn btn-primary btn-block">로그인</button>
   </form>
-  <p class="center small">계정이 없나요? <a href="/signup">회원가입</a> · <a href="/">둘러보기</a></p>
+  <p class="auth-foot">처음이에요? <a href="/signup">가입하기</a> 또는 <a href="/">먼저 둘러보기</a></p>
 </section>
 {% endblock %}

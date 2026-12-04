@@ -43,7 +43,7 @@ class Post(Base):
     like_count: Mapped[int] = mapped_column(Integer, default=0, index=True)
     comment_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, onupdate=datetime.now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)  # 글 내용을 고칠 때만 갱신
 
     author: Mapped[User] = relationship()
     comments: Mapped[list["Comment"]] = relationship(
